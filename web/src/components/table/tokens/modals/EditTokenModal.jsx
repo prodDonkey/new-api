@@ -66,7 +66,7 @@ const EditTokenModal = (props) => {
 
   const getInitValues = () => ({
     name: '',
-    remain_quota: 0,
+    remain_quota: '',
     expired_time: -1,
     unlimited_quota: true,
     model_limits_enabled: false,
@@ -209,7 +209,7 @@ const EditTokenModal = (props) => {
     setLoading(true);
     if (isEdit) {
       let { tokenCount: _tc, ...localInputs } = values;
-      localInputs.remain_quota = parseInt(localInputs.remain_quota);
+      localInputs.remain_quota = parseInt(localInputs.remain_quota, 10) || 0;
       if (localInputs.expired_time !== -1) {
         let time = Date.parse(localInputs.expired_time);
         if (isNaN(time)) {
@@ -245,7 +245,7 @@ const EditTokenModal = (props) => {
         } else {
           localInputs.name = baseName;
         }
-        localInputs.remain_quota = parseInt(localInputs.remain_quota);
+        localInputs.remain_quota = parseInt(localInputs.remain_quota, 10) || 0;
 
         if (localInputs.expired_time !== -1) {
           let time = Date.parse(localInputs.expired_time);
@@ -495,11 +495,12 @@ const EditTokenModal = (props) => {
                       placeholder={t('请输入额度')}
                       type='number'
                       disabled={values.unlimited_quota}
-                      extraText={renderQuotaWithPrompt(values.remain_quota)}
-                      rules={
-                        values.unlimited_quota
-                          ? []
-                          : [{ required: true, message: t('请输入额度') }]
+                      extraText={
+                        values.remain_quota === '' ||
+                        values.remain_quota === null ||
+                        typeof values.remain_quota === 'undefined'
+                          ? ''
+                          : renderQuotaWithPrompt(values.remain_quota)
                       }
                       data={[
                         { value: 500000, label: '1$' },
