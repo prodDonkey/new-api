@@ -222,6 +222,13 @@ git remote -v
 
 本仓库当前使用 [docker-compose.yml](/root/work/liuyao/github/new-api/docker-compose.yml) 基于本地源码构建镜像，不使用远程 `latest` 镜像。
 
+当前 `docker-compose.yml` 已包含以下部署特征：
+
+- `new-api` 服务通过本地 [Dockerfile](/root/work/liuyao/github/new-api/Dockerfile) 构建
+- 构建镜像标签为 `prodDonkey/new-api:feature-yhl`
+- Docker build 通过 `host.docker.internal:7890` 访问宿主机代理
+- Go 构建阶段使用 `GOPROXY=https://goproxy.cn,direct`
+
 ### 部署目标
 
 - `feature/yhl` 用于部署个人开发版本
@@ -248,6 +255,25 @@ git log --oneline -1
 ### 部署命令
 
 ```bash
+docker compose build new-api
+docker compose up -d --force-recreate new-api
+```
+
+### 何时使用 `--no-cache`
+
+默认不要使用 `--no-cache`。
+
+只有在以下情况才使用：
+
+- 修改了 [Dockerfile](/root/work/liuyao/github/new-api/Dockerfile)
+- 修改了 [docker-compose.yml](/root/work/liuyao/github/new-api/docker-compose.yml) 中的 `build` 配置
+- 修改了依赖安装相关内容，但怀疑缓存未正确失效
+- 之前构建失败或中断，怀疑缓存层已脏
+- 构建产物与当前源码明显不一致
+
+特殊情况下可执行：
+
+```bash
 docker compose build --no-cache new-api
 docker compose up -d --force-recreate new-api
 ```
@@ -264,3 +290,4 @@ docker compose logs -f new-api
 - 不要再使用远程 `calciumion/new-api:latest` 作为开发部署来源
 - 如果本地代码已更新但未重新 `docker compose build`，容器仍可能运行旧镜像
 - 只执行 `docker compose up -d` 不能保证拿到最新本地代码；开发部署必须显式重新构建 `new-api` 服务
+- 宿主机代理如果仍使用 `127.0.0.1:7890`，Docker build 中不能直接使用该地址；构建阶段应统一通过 `host.docker.internal:7890`
